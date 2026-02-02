@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Test Tracker - कोडिंग पार्टनर</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; }
+        
+        .header-input { width: 90%; font-size: 1.2rem; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 20px; outline: none; }
+        
+        .stats-grid { display: flex; justify-content: space-around; margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 10px; }
+        .stat-box { font-size: 1.2rem; font-weight: bold; }
+        .stat-label { font-size: 0.8rem; color: #666; display: block; }
+
+        .controls { display: flex; gap: 15px; margin-bottom: 20px; }
+        button { flex: 1; padding: 15px; font-size: 1rem; border: none; border-radius: 8px; cursor: pointer; color: white; font-weight: bold; }
+        .btn-correct { background-color: #27ae60; }
+        .btn-wrong { background-color: #e74c3c; }
+        .btn-final { background-color: #007bff; width: 100%; margin-top: 10px; }
+
+        .settings { display: flex; justify-content: space-between; margin-top: 15px; font-size: 0.85rem; color: #555; border-top: 1px solid #eee; padding-top: 10px; }
+        .settings input { width: 45px; }
+
+        .history-section { width: 100%; max-width: 500px; margin-top: 30px; }
+        .history-card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 10px; border-left: 5px solid #007bff; }
+        .history-card h4 { margin: 0 0 5px 0; color: #333; }
+        .history-card p { margin: 0; font-size: 0.9rem; color: #666; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <input type="text" id="testTitle" class="header-input" placeholder="टेस्ट का नाम (जैसे: Mock 1)">
+    
+    <div class="stats-grid">
+        <div class="stat-box"><span id="totalAttempted">0</span><span class="stat-label">कुल सवाल</span></div>
+        <div class="stat-box" style="color: #27ae60;"><span id="correctCount">0</span><span class="stat-label">सही</span></div>
+        <div class="stat-box" style="color: #e74c3c;"><span id="wrongCount">0</span><span class="stat-label">गलत</span></div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-correct" onclick="updateCount('correct')">सही (+)</button>
+        <button class="btn-wrong" onclick="updateCount('wrong')">गलत (-)</button>
+    </div>
+
+    <div class="settings">
+        <div>सही: <input type="number" id="pMarks" value="1"></div>
+        <div>गलत (-): <input type="number" id="mMarks" value="0.33" step="0.01"></div>
+    </div>
+
+    <button class="btn-final" onclick="calculateFinal()">Final Result निकालें</button>
+</div>
+
+<div class="history-section" id="resultHistory">
+    <h3>Result History</h3>
+    </div>
+
+<script>
+    let correct = 0;
+    let wrong = 0;
+
+    function updateCount(type) {
+        if(type === 'correct') correct++;
+        else wrong++;
+        
+        document.getElementById('correctCount').innerText = correct;
+        document.getElementById('wrongCount').innerText = wrong;
+        document.getElementById('totalAttempted').innerText = correct + wrong;
+    }
+
+    function calculateFinal() {
+        let title = document.getElementById('testTitle').value || "बिना नाम का टेस्ट";
+        let plus = parseFloat(document.getElementById('pMarks').value);
+        let minus = parseFloat(document.getElementById('mMarks').value);
+        
+        // स्कोर कैलकुलेशन: $Score = (Correct \times Plus) - (Wrong \times Minus)$
+        let finalScore = (correct * plus) - (wrong * minus);
+        
+        saveToHistory(title, correct, wrong, finalScore.toFixed(2));
+        resetCurrent();
+    }
+
+    function saveToHistory(title, c, w, score) {
+        const historyDiv = document.getElementById('resultHistory');
+        const card = document.createElement('div');
+        card.className = 'history-card';
+        
+        card.innerHTML = `
+            <h4>${title}</h4>
+            <p>सही: ${c} | गलत: ${w} | <strong>कुल स्कोर: ${score}</strong></p>
+            <small>${new Date().toLocaleString()}</small>
+        `;
+        
+        // नए रिजल्ट को सबसे ऊपर जोड़ना
+        historyDiv.insertBefore(card, historyDiv.childNodes[2]);
+    }
+
+    function resetCurrent() {
+        correct = 0;
+        wrong = 0;
+        document.getElementById('correctCount').innerText = "0";
+        document.getElementById('wrongCount').innerText = "0";
+        document.getElementById('totalAttempted').innerText = "0";
+        document.getElementById('testTitle').value = "";
+    }
+</script>
+
+</body>
+</html>
