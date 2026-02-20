@@ -6,80 +6,96 @@
     <title>HKS MANUAL MARK'S CALCULATOR</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
+        :root {
+            --primary: #1a73e8;
+            --success: #28a745;
+            --danger: #dc3545;
+            --gold: #fbc02d;
+            --dark: #2c3e50;
+        }
         body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        .container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; }
+        .container { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; margin-bottom: 20px; }
         
-        h1 { color: #007bff; font-size: 1.4rem; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h1 { color: var(--primary); font-size: 1.4rem; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
         
+        /* Stats */
         .main-stats { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; }
-        .center-box { font-size: 3rem; font-weight: bold; color: #333; }
-        .side-stats { display: flex; width: 100%; justify-content: space-around; margin-top: 10px; }
-        .stat-card { padding: 10px; border-radius: 8px; width: 40%; }
-        .correct-bg { background: #e8f5e9; color: #2e7d32; }
-        .wrong-bg { background: #ffebee; color: #c62828; }
+        .center-box { font-size: 3.5rem; font-weight: bold; color: #333; line-height: 1; }
+        .side-stats { display: flex; width: 100%; justify-content: space-around; margin-top: 15px; }
+        .stat-card { padding: 12px; border-radius: 10px; width: 42%; font-weight: bold; }
+        .correct-bg { background: #e8f5e9; color: var(--success); border: 1px solid #c8e6c9; }
+        .wrong-bg { background: #ffebee; color: var(--danger); border: 1px solid #ffcdd2; }
 
+        /* Controls */
         .controls { display: flex; gap: 15px; margin: 20px 0; }
-        button { flex: 1; padding: 18px; font-size: 1.1rem; border: none; border-radius: 10px; cursor: pointer; color: white; font-weight: bold; transition: 0.3s; }
-        .btn-correct { background-color: #27ae60; box-shadow: 0 4px #1e8449; }
-        .btn-wrong { background-color: #e74c3c; box-shadow: 0 4px #c0392b; }
-        .btn-correct:active, .btn-wrong:active { transform: translateY(4px); box-shadow: 0 0; }
+        button { flex: 1; padding: 15px; font-size: 1rem; border: none; border-radius: 10px; cursor: pointer; color: white; font-weight: bold; transition: 0.2s; }
+        .btn-correct { background-color: var(--success); box-shadow: 0 4px #1b5e20; }
+        .btn-wrong { background-color: var(--danger); box-shadow: 0 4px #b71c1c; }
+        .btn-action { background: var(--primary); width: 100%; margin-top: 10px; }
+        .btn-download { background: var(--dark); margin-top: 15px; display: none; width: 100%; padding: 20px; font-size: 1.2rem; }
 
         .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: left; }
-        select, input { width: 100%; padding: 12px; font-size: 1rem; border-radius: 5px; border: 1px solid #ccc; margin-top: 5px; }
+        select, input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; }
 
-        .btn-final { background-color: #007bff; width: 100%; font-size: 1.2rem; }
-
-        /* Result Card Styles (Iska Image Banega) */
-        #resultCard { display: none; background: white; padding: 30px; border-radius: 10px; width: 400px; border: 2px solid #007bff; margin-top: 20px; text-align: center; }
-        .quote { margin-top: 20px; font-style: italic; color: #555; border-top: 1px solid #ddd; padding-top: 10px; }
+        /* Premium Result Card (Visible Preview) */
+        #resultCard { 
+            display: none; 
+            width: 100%; 
+            max-width: 450px; 
+            padding: 30px; 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); 
+            color: white; 
+            border-radius: 20px; 
+            text-align: center; 
+            border: 5px solid var(--gold);
+            margin: 20px 0;
+            box-sizing: border-box;
+        }
+        .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 15px; margin-top: 20px; }
+        
+        /* History Section */
+        .history-container { background: white; width: 100%; max-width: 500px; padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-top: 20px;}
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+        .history-table th { background: #f1f1f1; padding: 10px; text-align: left; }
+        .history-table td { padding: 10px; border-bottom: 1px solid #eee; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>HKS MANUAL MARK'S CALCULATOR</h1>
-    
-    <input type="text" id="testTitle" placeholder="टेस्ट का नाम दर्ज करें" style="margin-bottom: 15px;">
+    <input type="text" id="testTitle" placeholder="टेस्ट का नाम (जैसे: Mock 01)" style="margin-bottom: 15px;">
     
     <div class="settings-grid">
-        <div>
-            <label>कुल सवाल:</label>
+        <div style="grid-column: span 2;">
+            <label>कुल सवाल (Total Qs):</label>
             <input type="number" id="totalQs" value="100">
         </div>
         <div>
-            <label>Correct (+):</label>
+            <label>सही (+):</label>
             <select id="pMarks">
                 <option value="1">1 Mark</option>
                 <option value="2">2 Marks</option>
-                <option value="3">3 Marks</option>
                 <option value="4">4 Marks</option>
             </select>
         </div>
         <div>
-            <label>Negative (-):</label>
+            <label>नेगेटिव (-):</label>
             <select id="mMarks">
-                <option value="0">0 (No Negative)</option>
-                <option value="0.25">0.25</option>
                 <option value="0.33">0.33</option>
+                <option value="0.25">0.25</option>
                 <option value="0.5">0.5</option>
-                <option value="1">1.0</option>
+                <option value="0">0</option>
             </select>
         </div>
     </div>
 
     <div class="main-stats">
         <span class="center-box" id="dispAttempted">0</span>
-        <span style="font-size: 0.9rem; color: #666;">ATTEMPTED</span>
-        
+        <span style="font-weight: bold; color: #666;">ATTEMPTED</span>
         <div class="side-stats">
-            <div class="stat-card correct-bg">
-                <div id="dispCorrect" style="font-size: 1.5rem; font-weight: bold;">0</div>
-                <div>CORRECT</div>
-            </div>
-            <div class="stat-card wrong-bg">
-                <div id="dispWrong" style="font-size: 1.5rem; font-weight: bold;">0</div>
-                <div>WRONG</div>
-            </div>
+            <div class="stat-card correct-bg"><div id="dispC" style="font-size: 1.5rem;">0</div>CORRECT</div>
+            <div class="stat-card wrong-bg"><div id="dispW" style="font-size: 1.5rem;">0</div>WRONG</div>
         </div>
     </div>
 
@@ -88,79 +104,134 @@
         <button class="btn-wrong" onclick="update(0)">WRONG</button>
     </div>
 
-    <button class="btn-final" onclick="generateResult()">FINAL RESULT & GENERATE IMAGE</button>
+    <button class="btn-action" onclick="prepareResult()">PREVIEW FINAL RESULT</button>
 </div>
 
 <div id="resultCard">
-    <h2 id="resTitle">Test Result</h2>
-    <hr>
-    <div style="font-size: 1.2rem; margin: 15px 0; text-align: left;">
-        <p>कुल सवाल: <span id="resTotal"></span></p>
-        <p>हल किए: <span id="resAtt"></span></p>
-        <p>छोड़े गए: <span id="resLeft"></span></p>
-        <p style="color: green;">सही: <span id="resC"></span></p>
-        <p style="color: red;">गलत: <span id="resW"></span></p>
-        <h3>Percentage: <span id="resPerc"></span>%</h3>
-        <h2 style="color: #007bff;">Total Score: <span id="resScore"></span></h2>
+    <div style="font-size: 1.5rem; color: var(--gold); font-weight: bold; text-transform: uppercase;">HKS Report Card</div>
+    <div id="resTitle" style="margin-bottom: 10px; font-size: 1.1rem; opacity: 0.9;">MOCK TEST</div>
+    <div id="resScore" style="font-size: 4rem; font-weight: bold; margin: 10px 0;">0.00</div>
+    <div id="resPerc" style="background: var(--gold); color: black; padding: 5px 20px; border-radius: 20px; display: inline-block; font-weight: bold;">0%</div>
+    
+    <div class="res-grid">
+        <div>Total Qs: <span id="rT"></span></div>
+        <div>Attempted: <span id="rA"></span></div>
+        <div>Correct: <span id="rC" style="color: #afffaf;"></span></div>
+        <div>Wrong: <span id="rW" style="color: #ffafaf;"></span></div>
+        <div style="grid-column: span 2; text-align: center; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 10px; margin-top: 5px;">
+            Left Questions: <span id="rL"></span>
+        </div>
     </div>
-    <div class="quote" id="resQuote"></div>
+    <div id="resQuote" style="margin-top: 20px; font-style: italic; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px; font-size: 1.1rem;"></div>
+</div>
+
+<button class="btn-download" id="downloadBtn" onclick="downloadImage()">SAVE & DOWNLOAD IMAGE</button>
+
+<div class="history-container">
+    <h3>Result History</h3>
+    <table class="history-table">
+        <thead>
+            <tr><th>Test Name</th><th>Score</th><th>%</th></tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+    </table>
+    <button style="background: #6c757d; padding: 5px 10px; width: auto; margin-top: 10px;" onclick="clearHistory()">Clear History</button>
 </div>
 
 <script>
-    let correct = 0;
-    let wrong = 0;
+    let correct = 0, wrong = 0;
     const quotes = [
-        "सफलता का कोई मंत्र नहीं है, यह सिर्फ मेहनत का फल है।",
-        "हार तब होती है जब आप मान लेते हैं, जीत तब होती है जब आप ठान लेते हैं।",
-        "खुद पर विश्वास रखो, तुम्हारी मेहनत कभी बेकार नहीं जाएगी।",
-        "मंजिलें उन्हीं को मिलती हैं जिनके सपनों में जान होती है।"
+        "\"मेहनत का फल मीठा होता है।\"",
+        "\"आज की कोशिश कल की जीत है।\"",
+        "\"खुद से मुकाबला करो, कल से बेहतर बनो!\"",
+        "\"मंजिल दूर नहीं, बस कदम बढ़ाते रहो।\""
     ];
 
+    window.onload = displayHistory;
+
     function update(isCorrect) {
-        if(isCorrect) correct++;
-        else wrong++;
-        
+        if(isCorrect) correct++; else wrong++;
         document.getElementById('dispAttempted').innerText = correct + wrong;
-        document.getElementById('dispCorrect').innerText = correct;
-        document.getElementById('dispWrong').innerText = wrong;
+        document.getElementById('dispC').innerText = correct;
+        document.getElementById('dispW').innerText = wrong;
     }
 
-    function generateResult() {
+    function prepareResult() {
         let total = parseInt(document.getElementById('totalQs').value);
-        let title = document.getElementById('testTitle').value || "HKS CALCULATOR REPORT";
+        let title = document.getElementById('testTitle').value || "MOCK TEST";
         let p = parseFloat(document.getElementById('pMarks').value);
         let m = parseFloat(document.getElementById('mMarks').value);
         
-        let attempted = correct + wrong;
-        let left = total - attempted;
+        let att = correct + wrong;
         let score = (correct * p) - (wrong * m);
-        let percentage = ((score / (total * p)) * 100).toFixed(2);
+        let perc = ((score / (total * p)) * 100).toFixed(2);
 
-        // Fill Data in Result Card
+        // Fill Preview
         document.getElementById('resTitle').innerText = title;
-        document.getElementById('resTotal').innerText = total;
-        document.getElementById('resAtt').innerText = attempted;
-        document.getElementById('resLeft').innerText = left;
-        document.getElementById('resC').innerText = correct;
-        document.getElementById('resW').innerText = wrong;
-        document.getElementById('resPerc').innerText = percentage;
         document.getElementById('resScore').innerText = score.toFixed(2);
+        document.getElementById('resPerc').innerText = "Percentage: " + perc + "%";
+        document.getElementById('rT').innerText = total;
+        document.getElementById('rA').innerText = att;
+        document.getElementById('rC').innerText = correct;
+        document.getElementById('rW').innerText = wrong;
+        document.getElementById('rL').innerText = total - att;
         document.getElementById('resQuote').innerText = quotes[Math.floor(Math.random() * quotes.length)];
 
-        // Generate Image
-        const card = document.getElementById('resultCard');
-        card.style.display = 'block';
+        // Show Preview and Button
+        document.getElementById('resultCard').style.display = 'block';
+        document.getElementById('downloadBtn').style.display = 'block';
         
-        html2canvas(card).then(canvas => {
+        // Smooth scroll to result
+        document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadImage() {
+        const card = document.getElementById('resultCard');
+        html2canvas(card, { scale: 2, useCORS: true }).then(canvas => {
             let link = document.createElement('a');
-            link.download = title + '_Result.png';
-            link.href = canvas.toDataURL();
+            link.download = 'HKS_Result_' + Date.now() + '.png';
+            link.href = canvas.toDataURL("image/png");
             link.click();
-            card.style.display = 'none'; // Hide again after capture
-            alert("आपका रिजल्ट इमेज के रूप में डाउनलोड हो गया है!");
+            saveToHistory();
+            alert("इमेज डाउनलोड हो गई और हिस्ट्री में सेव कर लिया गया!");
         });
     }
-</script>
 
+    function saveToHistory() {
+        let title = document.getElementById('testTitle').value || "Mock Test";
+        let score = document.getElementById('resScore').innerText;
+        let perc = document.getElementById('resPerc').innerText.replace("Percentage: ", "");
+        
+        let history = JSON.parse(localStorage.getItem('hksHistory')) || [];
+        history.unshift({title, score, perc});
+        localStorage.setItem('hksHistory', JSON.stringify(history));
+        displayHistory();
+        resetUI();
+    }
+
+    function displayHistory() {
+        let history = JSON.parse(localStorage.getItem('hksHistory')) || [];
+        document.getElementById('historyBody').innerHTML = history.map(item => 
+            `<tr><td>${item.title}</td><td>${item.score}</td><td>${item.perc}</td></tr>`
+        ).join('');
+    }
+
+    function resetUI() {
+        correct = 0; wrong = 0;
+        document.getElementById('dispAttempted').innerText = "0";
+        document.getElementById('dispC').innerText = "0";
+        document.getElementById('dispW').innerText = "0";
+        document.getElementById('testTitle').value = "";
+        document.getElementById('resultCard').style.display = 'none';
+        document.getElementById('downloadBtn').style.display = 'none';
+    }
+
+    function clearHistory() {
+        if(confirm("पूरी हिस्ट्री हटा दें?")) {
+            localStorage.removeItem('hksHistory');
+            displayHistory();
+        }
+    }
+</script>
 </body>
 </html>
